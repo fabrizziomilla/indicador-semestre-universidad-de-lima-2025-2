@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Semana Académica</title>
+    <style>
+        :root {
+            --color-bg: #ffffff;
+            --color-text: #37352f;
+            --color-early: #0f9d58;
+            --color-mid: #2383e2;
+            --color-late: #db4437;
+            --color-outside: #6b6b6b;
+            --color-progress-bg: #f0f0f0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background-color: var(--color-bg);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .week-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .week-number {
+            font-size: 72px;
+            font-weight: 700;
+            line-height: 1;
+            margin: 0;
+        }
+
+        .week-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin: 0;
+            opacity: 0.8;
+        }
+
+        .progress-container {
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background-color: var(--color-progress-bg);
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 1s ease;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: var(--color-text);
+            opacity: 0.8;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-label {
+            font-size: 14px;
+            opacity: 0.7;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .footer {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 12px;
+            opacity: 0.6;
+        }
+
+        /* Colores para las diferentes etapas del semestre */
+        .week-early {
+            color: var(--color-early);
+        }
+
+        .progress-early {
+            background-color: var(--color-early);
+        }
+
+        .week-mid {
+            color: var(--color-mid);
+        }
+
+        .progress-mid {
+            background-color: var(--color-mid);
+        }
+
+        .week-late {
+            color: var(--color-late);
+        }
+
+        .progress-late {
+            background-color: var(--color-late);
+        }
+
+        .week-outside {
+            color: var(--color-outside);
+        }
+
+        .progress-outside {
+            background-color: var(--color-outside);
+        }
+
+        /* Modo oscuro */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-bg: #2f3437;
+                --color-text: #ffffff;
+                --color-progress-bg: #37352f;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 500px) {
+            .container {
+                padding: 15px;
+            }
+
+            .week-number {
+                font-size: 60px;
+            }
+
+            .week-title {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="week-header">
+            <h1 class="week-number" id="weekNumber">-</h1>
+            <h2 class="week-title" id="weekTitle">Semana Académica</h2>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text">
+                <span id="progressStart">18 ago</span>
+                <span id="progressPercent">0%</span>
+                <span id="progressEnd">12 dic</span>
+            </div>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-item">
+                <span class="info-label">Estado</span>
+                <span class="info-value" id="semesterStatus">-</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Progreso</span>
+                <span class="info-value" id="progressValue">-</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Días transcurridos</span>
+                <span class="info-value" id="daysPassed">-</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Días restantes</span>
+                <span class="info-value" id="daysLeft">-</span>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Semestre: 18 de agosto - 12 de diciembre de 2025</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            updateWeekInfo();
+            
+            // Actualizar cada minuto
+            setInterval(updateWeekInfo, 60000);
+        });
+
+        function updateWeekInfo() {
+            const startDate = new Date(2025, 7, 18); // 18 de agosto de 2025 (mes 7 = agosto en JavaScript)
+            const endDate = new Date(2025, 11, 12);  // 12 de diciembre de 2025
+            const today = new Date();
+            
+            // Para pruebas, usar una fecha dentro del semestre
+            // const today = new Date(2025, 9, 15); // 15 de octubre de 2025
+            
+            const weekInfo = calculateAcademicWeek(today, startDate, endDate);
+            
+            // Actualizar elementos en la página
+            const weekNumber = document.getElementById('weekNumber');
+            const weekTitle = document.getElementById('weekTitle');
+            const progressFill = document.getElementById('progressFill');
+            const progressPercent = document.getElementById('progressPercent');
+            const semesterStatus = document.getElementById('semesterStatus');
+            const progressValue = document.getElementById('progressValue');
+            const daysPassed = document.getElementById('daysPassed');
+            const daysLeft = document.getElementById('daysLeft');
+            
+            // Actualizar la información
+            if (typeof weekInfo.week === 'number') {
+                weekNumber.textContent = weekInfo.week;
+                weekTitle.textContent = 'Semana Académica';
+                
+                // Aplicar estilo según la semana
+                weekNumber.className = weekInfo.weekClass;
+                progressFill.className = 'progress-fill ' + weekInfo.progressClass;
+                
+                // Actualizar progreso
+                progressFill.style.width = weekInfo.progress + '%';
+                progressPercent.textContent = weekInfo.progress + '%';
+                
+                // Actualizar información adicional
+                semesterStatus.textContent = weekInfo.status;
+                progressValue.textContent = weekInfo.progress + '%';
+                daysPassed.textContent = weekInfo.daysPassed;
+                daysLeft.textContent = weekInfo.daysLeft;
+            } else {
+                weekNumber.textContent = '-';
+                weekTitle.textContent = weekInfo.week;
+                
+                // Aplicar estilo para periodos fuera del semestre
+                weekNumber.className = 'week-outside';
+                progressFill.className = 'progress-fill progress-outside';
+                
+                // Actualizar progreso
+                progressFill.style.width = today < startDate ? '0%' : '100%';
+                progressPercent.textContent = today < startDate ? '0%' : '100%';
+                
+                // Actualizar información adicional
+                semesterStatus.textContent = weekInfo.status;
+                progressValue.textContent = today < startDate ? '0%' : '100%';
+                daysPassed.textContent = '-';
+                daysLeft.textContent = weekInfo.daysLeft;
+            }
+        }
+
+        function calculateAcademicWeek(currentDate, startDate, endDate) {
+            const totalWeeks = 16;
+            const msPerDay = 24 * 60 * 60 * 1000;
+            
+            // Calcular días transcurridos y restantes
+            const totalDays = Math.round((endDate - startDate) / msPerDay);
+            let daysPassed, daysLeft;
+            
+            if (currentDate < startDate) {
+                // Antes del inicio del semestre
+                daysPassed = 0;
+                daysLeft = Math.ceil((startDate - currentDate) / msPerDay);
+                
+                return {
+                    week: "Pre-semestre",
+                    status: "Antes del inicio",
+                    progress: 0,
+                    weekClass: "week-outside",
+                    progressClass: "progress-outside",
+                    daysPassed: 0,
+                    daysLeft: daysLeft + " días para iniciar"
+                };
+            } else if (currentDate > endDate) {
+                // Después del fin del semestre
+                daysPassed = totalDays;
+                daysLeft = 0;
+                
+                return {
+                    week: "Post-semestre",
+                    status: "Semestre finalizado",
+                    progress: 100,
+                    weekClass: "week-outside",
+                    progressClass: "progress-outside",
+                    daysPassed: totalDays,
+                    daysLeft: "Semestre finalizado"
+                };
+            } else {
+                // Durante el semestre
+                daysPassed = Math.ceil((currentDate - startDate) / msPerDay);
+                daysLeft = Math.ceil((endDate - currentDate) / msPerDay);
+                
+                // Calcular la semana académica
+                const weekNumber = Math.min(Math.floor(daysPassed / 7) + 1, totalWeeks);
+                
+                // Calcular el progreso
+                const progress = Math.min(Math.round((weekNumber / totalWeeks) * 100), 100);
+                
+                // Determinar el estado y clase según la semana
+                let status, weekClass, progressClass;
+                
+                if (weekNumber <= 5) {
+                    status = "Inicio de semestre";
+                    weekClass = "week-early";
+                    progressClass = "progress-early";
+                } else if (weekNumber <= 11) {
+                    status = "Mitad de semestre";
+                    weekClass = "week-mid";
+                    progressClass = "progress-mid";
+                } else {
+                    status = "Final de semestre";
+                    weekClass = "week-late";
+                    progressClass = "progress-late";
+                }
+                
+                return {
+                    week: weekNumber,
+                    status: status,
+                    progress: progress,
+                    weekClass: weekClass,
+                    progressClass: progressClass,
+                    daysPassed: daysPassed,
+                    daysLeft: daysLeft
+                };
+            }
+        }
+    </script>
+</body>
+</html>
+
